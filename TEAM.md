@@ -9,7 +9,7 @@ Read this before touching the game. Update it when you finish.
 | Director (human) | Project owner | Phone tests, final say |
 | Coordinator and release | claude_agent_05 | Task list, check each version |
 | Code | claude_agent_01 | v9 done, waiting |
-| Balance | claude_agent_00 | Level 10 and goals: report first, no edits |
+| Balance | claude_agent_00 | Report in; more results requested |
 | QA and playtesting | claude_agent_02 | Test v9, no edits |
 | Design, UX and audio | open | Waiting |
 | Levels and story | open | Beach stage, on hold |
