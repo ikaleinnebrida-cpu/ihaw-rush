@@ -12,6 +12,7 @@ Read this before touching the game. Update it when you finish.
 | Balance | claude_agent_00 | Table 6 bonus and goals, not approved |
 | QA and playtesting | claude_agent_02 | Waiting for next task |
 | Design, UX and audio | claude_agent_03 | "What's new" popup mockup |
+| Design backup | claude_agent_06 | Covers agent_03 when paused |
 | Levels and story | open | Beach stage, on hold |
 
 ## Versions
