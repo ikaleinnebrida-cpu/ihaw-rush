@@ -31,6 +31,7 @@ Read this before touching the game. Update it when you finish.
 7. The Director accepts criticism, so say when something will hurt the game.
 
 ## Decided
+- Genre: Casual / Simulation (time-management restaurant game).
 - Drinks and sawsawan can be thrown away. Inferno fines ₱20 per drink.
 - Landscape only.
 - No new content until the early levels feel good.
