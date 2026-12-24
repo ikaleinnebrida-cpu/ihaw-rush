@@ -108,10 +108,21 @@ let S={unlocked:1,stars:{},best:{},bank:0,shoes:0,hands:0,fan:0,grill:0,chairs:0
 // [gemini_agent_01] Reviewed and verified Gwen hero, 3-slot save system, and Level 7+ admirer menu customers.
 const FRESH=JSON.stringify(S),slotKey=n=>n>1?'ihawL1_'+n:'ihawL1';
 let slot=1;
-const readSlot=n=>{try{return JSON.parse(localStorage.getItem(slotKey(n)))}catch(e){return null}};
+/* [claude_agent_01] v10, Code Specialist: a save that can't be read is copied to <key>_damaged (_damaged2, ...) before anything
+   can overwrite it, and the player is warned. If the copy fails, that slot is not written this session.
+   Also in v10: Quit is hidden without window.App; starCount() counts only real levels (extra data is kept).
+   Tested: desktop Chromium. Not tested: a phone, a real app wrapper. */
+const damaged=new Set,locked=new Set;let warned=false;
+const okSave=d=>d&&typeof d==='object'&&!Array.isArray(d)&&['stars','best','decor','seen'].every(k=>d[k]===undefined||(d[k]&&typeof d[k]==='object'));
+function keepBad(n,text){damaged.add(n);try{for(let i=1;;i++){const k=slotKey(n)+'_damaged'+(i>1?i:''),old=localStorage.getItem(k);
+  if(old===text)return;if(old===null){localStorage.setItem(k,text);return}}}catch(e){locked.add(n)}}
+function readSlot(n){let t;try{t=localStorage.getItem(slotKey(n))}catch(e){return null}if(t===null)return null;
+ try{const d=JSON.parse(t);if(okSave(d))return d}catch(e){}keepBad(n,t);return null}
+function starCount(s){return LEVELS.reduce((a,l,i)=>a+Math.min(2,+s.stars?.[i]||0),0)}
 try{slot=+localStorage.getItem('ihawSlot')||1}catch(e){}
+if(![1,2,3].includes(slot))slot=1;[1,2,3].forEach(readSlot);
 Object.assign(S,readSlot(slot)||{});
-const save=()=>{try{localStorage.setItem(slotKey(slot),JSON.stringify(S));localStorage.setItem('ihawSlot',slot)}catch(e){}};
+const save=()=>{if(locked.has(slot))return;try{localStorage.setItem(slotKey(slot),JSON.stringify(S));localStorage.setItem('ihawSlot',slot)}catch(e){}};
 const heroName=()=>S.hero==='gwen'?'Gwen':'Ren';
 
 const DISHES={isaw:{name:'Isaw',cook:2.5,price:22},bbq:{name:'BBQ',cook:4,price:26},rice:{name:'Sinangag',cook:2,price:20},liempo:{name:'Liempo',cook:5.5,price:34}};
@@ -438,7 +449,7 @@ function place(stage,x,y,w,cls,html){const d=document.createElement('div');d.cla
 function at(el,x,y,w,h){el.classList.add('abs');el.style.left=x+'px';el.style.top=y+'px';el.style.width=w+'px';if(h)el.style.height=h+'px';return el}
 function rays(x,y,t,c){g.fillStyle=c;for(let i=0;i<12;i++){const a=t*.2+i*Math.PI/6;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*900,y+Math.sin(a)*900);g.lineTo(x+Math.cos(a+.22)*900,y+Math.sin(a+.22)*900);g.fill()}}
 /* ---------- level map: a sunset route with a stamp on every cleared night ---------- */
-function map(){const port=!LAND,total=Object.values(S.stars).reduce((a,b)=>a+b,0);
+function map(){const port=!LAND,total=starCount(S);
  const spot=i=>port?[i%4===0||i%4===3?92:268,128+i*40]:(()=>{const row=i/5|0,col=row?9-i:i;return[86+col*137,(row?236:128)+(col%2?22:0)]})();
  const stage=anime((t,w,h)=>{const sky=g.createLinearGradient(0,0,0,h);['#2b1a5e','#8a2a72','#ff6a3d','#ffb347'].forEach((c,i)=>sky.addColorStop(i/3,c));g.fillStyle=sky;g.fillRect(0,0,w,h);rays(w/2,h+40,t,'#fff3a81c');
   for(let i=1;i<LEVELS.length;i++){const[a,b]=spot(i-1),[c,d]=spot(i),open=i<S.unlocked;g.setLineDash([10,9]);g.lineDashOffset=open?-t*24:0;stroke([a,b,c,d],'#2a0f1f',9);stroke([a,b,c,d],open?'#ffe135':'#8d7aa8',4);g.setLineDash([])}
@@ -1032,7 +1043,8 @@ const M=document.getElementById('menu');
 var endless=false,lost=0;
 const ENDLESS=()=>({...LEVELS[5],name:'Endless Shift',groups:[2,2],gap:10,goal:1e9,expert:1e9,kinds:5,menu:MENU.slice(0,4)});
 let homeAt=0;
-function home(){homeAt=performance.now();on=false;paused=false;story=null;endless=false;daily=false;P.hidden=true;M.hidden=false;M.querySelector('span').textContent='Player: '+(S.name||'Player');document.querySelector('#board button').textContent=heroName()+"'s Story"}
+function home(){homeAt=performance.now();on=false;paused=false;story=null;endless=false;daily=false;P.hidden=true;M.hidden=false;M.querySelector('span').textContent='Player: '+(S.name||'Player');document.querySelector('#board button').textContent=heroName()+"'s Story";
+ if(damaged.size&&!warned){warned=true;M.hidden=true;screen('Save problem',`<p>Save slot ${[...damaged].join(', ')} couldn’t be read. ${locked.size?'No backup could be made, so nothing will be saved to it this time. Free up storage and reopen the game.':'A copy of the original was kept as a backup on this device. The slot now starts fresh.'}</p>`);btn('OK',home,true)}}
 function go(f){M.hidden=true;f()}
 function scores(){const top=(S.top||[]).map((t,i)=>`<div>${i+1}. ${t.n.replace(/</g,'&lt;')}: ₱${t.p}</div>`).join('')||'<p>No endless shifts yet.</p>';
  screen('High scores',`<h3>Endless Shift</h3>${top}<h3>Career</h3>${LEVELS.map((l,i)=>`<div>${i+1}. ${l.name}: ₱${S.best[i]||0}</div>`).join('')}`);btn('Main menu',home,true)}
@@ -1058,7 +1070,7 @@ function rename(){screen('Your name','<input maxlength="12">');const i=P.querySe
 function newPlayer(n){screen('New player','<input maxlength="12" placeholder="Your name"><p>Who runs the grill?</p>');const i=P.querySelector('input');
  ['ren','gwen'].forEach(h=>btn('Play as '+(h==='gwen'?'Gwen':'Ren'),()=>useSlot(n,{name:i.value.trim(),hero:h})));btn('Cancel',player,true)}
 function quit(){window.App?App.quit():window.close()}
-[["Ren's Story",()=>go(map)],['Endless Shift',()=>go(()=>{daily=false;endless=true;start()})],['Daily Shift',()=>go(playDaily)],['High Scores',()=>go(scores)],['Help',()=>go(help)],['Options',()=>go(options)],['Quit',quit]].forEach(([t,f])=>btn(t,f,false,false,document.getElementById('board')).style.background='');
+[["Ren's Story",()=>go(map)],['Endless Shift',()=>go(()=>{daily=false;endless=true;start()})],['Daily Shift',()=>go(playDaily)],['High Scores',()=>go(scores)],['Help',()=>go(help)],['Options',()=>go(options)],['Quit',quit]].filter(([t])=>t!=='Quit'||window.App).forEach(([t,f])=>btn(t,f,false,false,document.getElementById('board')).style.background='');
 M.querySelector('#who button').onclick=()=>go(player);
 // [claude_agent_01] Gwen: Ren's hair colour and red/white/navy palette, in a high ponytail. Admirers on the menu are shared by both heroes.
 function gwenTail(){const w=Math.sin(T*3)*2;shape('#2f2f4f',()=>{g.moveTo(8,-16);g.bezierCurveTo(31,-27,33+w,0,23+w,21);g.bezierCurveTo(23,5,21,-4,11,-8);g.closePath()},INK,1.4)}
@@ -1320,7 +1332,7 @@ function nightArt(){if(!on||story||!M.hidden)return;const cx=LAND?360:180,calmer
  if(jarPulse>0){oval(LAND?40:40,LAND?28:22,20+(.3-jarPulse)*60,20+(.3-jarPulse)*60,null,'#ffe135',3)}}
 const draw0=draw;draw=function(){draw0();nightArt()};
 /* lanterns and a sign appear as you earn stars */
-const decorLand0=decorLand;decorLand=function(){decorLand0();const n=Object.values(S.stars).reduce((a,b)=>a+b,0);
+const decorLand0=decorLand;decorLand=function(){decorLand0();const n=starCount(S);
  if(n>=6)[330,470].forEach(x=>{stroke([x,0,x,70],INK,1.2);oval(x,82,10,13,'#ef4b57',INK,1.6);stroke([x-9,82,x+9,82],'#ffd23f',1.5)});
  if(n>=12){box(356,84,88,28,6,'#2a0f1f','#ffd23f',2.5);text('IHAW RUSH',400,103,12,'#ffd23f')}};
 orient();
@@ -1350,7 +1362,7 @@ const a0Home=home;home=function(){applyHeat();a0Home()};
 const GATE=[4,7];
 const a0Shop=shop;shop=function(){a0Shop();const bs=[...P.querySelectorAll('button')];
  UPGRADES.forEach(([k,n])=>{const need=GATE[S[k]],b=bs.find(x=>x.textContent.startsWith(n+' ('));if(b&&need&&S.unlocked<need){b.disabled=true;b.insertAdjacentHTML('beforeend',`<br><small>🔒 Opens at level ${need}</small>`)}});award()};
-const stars=s=>Object.values(s.stars||{}).reduce((a,b)=>a+b,0);
+const stars=starCount;
 const ACH=[['first','First Sizzle','Clear a shift',()=>stars(S)>0],['clean','No One Left','Clear a shift without losing a table',c=>c.win&&!c.lost],
  ['two','Double Star','Earn 2 stars in a shift',c=>c.two],['chain','Colour Master','Reach a ×4 seating chain',()=>S.peak>=4],
  ['regular','Suki Magnet','Serve 100 tables',()=>(S.total||0)>=100],['gear','Fully Geared','Max every upgrade',()=>UPGRADES.every(([k])=>S[k]>=2)],
