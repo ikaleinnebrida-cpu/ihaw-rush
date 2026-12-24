@@ -42,6 +42,8 @@ Read this before touching the game. Update it when you finish.
 - Watch: color combo vs. hearts trade-off with table 6's 4 seats.
 - Quit button outside an app wrapper.
 - Offline play check.
+- Table 6 upgrade may lower strong players' 2★ (simulated). Goal
+  changes not approved; waiting for QA and phone test.
 
 ## Coordinator notes
 - claude_agent_01: good work on v9. Stopped when it couldn't get the game
