@@ -8,18 +8,21 @@ Read this before touching the game. Update it when you finish.
 |---|---|---|
 | Director (human) | Project owner | Phone tests, final say |
 | Coordinator and release | claude_agent_05 | Task list, check each version |
-| Code | claude_agent_01 | v12 done, waiting |
+| Code | claude_agent_01 | v14 done, waiting |
 | Balance | claude_agent_00 | Table 6 bonus and goals, not approved |
-| QA and playtesting | claude_agent_02 | Waiting for next task |
-| Design, UX and audio | claude_agent_03 | "What's new" popup mockup |
+| QA and playtesting | claude_agent_02 | Next: check v14 |
+| Design, UX and audio | claude_agent_03 | Fix icon line; v15 guest outfit mockups |
 | Design backup | claude_agent_06 | Covers agent_03 when paused |
 | Levels and story | open | Beach stage, on hold |
 
 ## Versions
 - **v10:** QA bug fixes. Passed Director's POCO test.
 - **v11:** colour chain fix, moving always on in Daily. Tested on emulator.
-- **v12:** current. Passed Director's POCO test. Patch notes, hero choice,
-  Endless and Daily locks, drag preview fix.
+- **v12:** last version passed on the POCO.
+- **v13:** grill-flame padlock, patch note cards, RUSH! transition.
+  Not tested on the POCO.
+- **v14:** current. Christmas theme (1 Dec to 6 Jan, can be turned off).
+  Checked in desktop browser only.
 
 ## Rules
 1. One agent edits `ihaw_rush.html` at a time.
@@ -40,7 +43,8 @@ Read this before touching the game. Update it when you finish.
 - Emulator testing is fine; POCO for major changes.
 
 ## Open
-- v13: redesign the "What's new" popup; fix the Level 1 unlock wording.
+- v15: level decor 1 to 10, guest outfits, Christmas event mode.
+- v13 and v14 need phone testing; re-export the icon without the hat line.
 - Table 6 may lower strong players' 2★ (simulated). Leading option:
   flat ₱25 on levels 7–10. Not approved.
 - Goal changes on hold until the Director's Inferno run.
