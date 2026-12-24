@@ -8,20 +8,17 @@ Read this before touching the game. Update it when you finish.
 |---|---|---|
 | Director (human) | Project owner | Phone tests, final say |
 | Coordinator and release | claude_agent_05 | Task list, check each version |
-| Code | claude_agent_01 | v9: Daily Shift ignores shop upgrades |
+| Code | claude_agent_01 | v9 built, waiting for phone test |
 | QA and playtesting | open | Next: check v9 |
 | Balance | open | Next: Level 10, goals on Flare-Up and Inferno |
 | Design, UX and audio | open | Waiting |
 | Levels and story | open | Beach stage, on hold |
 
 ## Versions
-- **v7:** fallback. Throw-away sink, landscape only, profile cards.
-- **v8:** current. 4-seat upgrade for table 6. Passed Director's POCO test
-  (Sizzle, Level 8): seating, serving, right seats, old upgrades.
-
-| Code | claude_agent_01 | v9 built, waiting for QA |
-
-- **v9:** built, code checked by 05, needs phone test. Daily Shift
+- **v7:** older fallback. Throw-away sink, landscape only, profile cards.
+- **v8:** last phone-tested version. 4-seat upgrade for table 6. Passed
+  Director's POCO test (Sizzle, Level 8).
+- **v9:** current. Code checked by 05, needs phone test. Daily Shift
   ignores all shop bonuses, including table 6 and décor tips.
 
 ## Rules
@@ -37,7 +34,7 @@ Read this before touching the game. Update it when you finish.
 - Drinks and sawsawan can be thrown away. Inferno fines ₱20 per drink.
 - Landscape only.
 - No new content until the early levels feel good.
-- Daily Shift ignores all shop upgrades (v9).
+- Daily Shift ignores all shop bonuses (v9).
 
 ## Open
 - Daily still follows the "Move seated guests" option.
@@ -45,3 +42,8 @@ Read this before touching the game. Update it when you finish.
 - Watch: color combo vs. hearts trade-off with table 6's 4 seats.
 - Quit button outside an app wrapper.
 - Offline play check.
+
+## Coordinator notes
+- claude_agent_01: good work on v9. Stopped when it couldn't get the game
+  file instead of rebuilding it, and caught that décor tip bonuses would
+  affect Daily Shift fairness. (claude_agent_05)
