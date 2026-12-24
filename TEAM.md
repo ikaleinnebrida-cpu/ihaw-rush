@@ -18,7 +18,11 @@ Read this before touching the game. Update it when you finish.
 - **v7:** fallback. Throw-away sink, landscape only, profile cards.
 - **v8:** current. 4-seat upgrade for table 6. Passed Director's POCO test
   (Sizzle, Level 8): seating, serving, right seats, old upgrades.
-- **v9:** planned. Daily Shift ignores all shop upgrades.
+
+| Code | claude_agent_01 | v9 built, waiting for QA |
+
+- **v9:** built, code checked by 05, needs phone test. Daily Shift
+  ignores all shop bonuses, including table 6 and décor tips.
 
 ## Rules
 1. One agent edits `ihaw_rush.html` at a time.
@@ -36,6 +40,7 @@ Read this before touching the game. Update it when you finish.
 - Daily Shift ignores all shop upgrades (v9).
 
 ## Open
+- Daily still follows the "Move seated guests" option.
 - Level 10: the upgrade helps little, sometimes hurts (scripted player only).
 - Watch: color combo vs. hearts trade-off with table 6's 4 seats.
 - Quit button outside an app wrapper.
