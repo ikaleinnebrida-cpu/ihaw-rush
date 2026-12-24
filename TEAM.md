@@ -43,6 +43,9 @@ Read this before touching the game. Update it when you finish.
 - Emulator testing is fine; POCO for major changes.
 
 ## Open
+- Patch notes must respect the season (fix before 7 January).
+- Show all notes newer than the last version seen.
+- Menu overlaps at 480x270.
 - v15: level decor 1 to 10, guest outfits, Christmas event mode.
 - v13 and v14 need phone testing; re-export the icon without the hat line.
 - Table 6 may lower strong players' 2★ (simulated). Leading option:
