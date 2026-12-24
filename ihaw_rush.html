@@ -215,14 +215,17 @@ const WHITE='#ffffff',MONEY='#4dff5c';
 const score=(n,label,x,y,c)=>{pop('+'+n,x,y,c,28);if(label)pop(label,x,y-24,c,12)};
 function combo(type,t){comboN=type===lastAct?comboN+1:1;lastAct=type;if(comboN>=3)flair=.9;if(comboN>1){const b=5*Math.min(comboN-1,4);earned+=b;score(b,type+' combo ×'+comboN,t.x,t.y-70,WHITE);beep(700+comboN*120,.12)}}
 const SIP=4;
-function seat(t,c,moved,pref){t.sip=0;const chairs=[...t.chairs],p=c.p,{seats,hits}=arrange(t,c,pref);c.m.forEach((m,i)=>{m.seat=seats[i];t.chairs[seats[i]]=m.color});
+/* [claude_agent_01] v11, Code Specialist: c.seated marks a group after its first seating. Seating it again (from the mat or another
+   table) pays at its first multiplier (x1 if none) and leaves the chain alone. Daily Shift always allows moving; S.reseat is untouched.
+   Tested: desktop Chromium with emulated touch. Not tested: a real phone, the app wrapper. */
+function seat(t,c,moved,pref){const again=moved||c.seated;c.seated=true;t.sip=0;const chairs=[...t.chairs],p=c.p,{seats,hits}=arrange(t,c,pref);c.m.forEach((m,i)=>{m.seat=seats[i];t.chairs[seats[i]]=m.color});
  t.c=c;c.p=Math.min(100,c.p+20);set(t,'menu',3*avg(c,'menu'));
  let b=0;
- if(moved){b=10*hits*(c.mult||1);if(b){earned+=b;score(b,'Colour match',t.x,t.y-58,WHITE);beep(1000,.15)}else beep(700)}
+ if(again){b=10*hits*(c.mult||1);if(b){earned+=b;score(b,'Colour match',t.x,t.y-58,WHITE);beep(1000,.15)}else beep(700)}
  else if(hits){chain=Math.min(4,chain+1);c.mult=chain;if(chain>=3)flair=.9;b=10*hits*chain;earned+=b;score(b,chain>1?'Colour chain ×'+chain:'Colour match',t.x,t.y-58,WHITE);beep(1000,.15)}else{chain=0;beep(700)}
  t.undo={chairs,p,b}}
 /* move a group that is still reading the menu: take back its bonus and chair colours first, so moving can't be farmed */
-const movable=t=>S.reseat&&t.c&&(t.state==='menu'||t.state==='ready')&&!(t.sip>0);
+const movable=t=>(daily||S.reseat)&&t.c&&(t.state==='menu'||t.state==='ready')&&!(t.sip>0);
 /* which guest was grabbed */
 const grabbed=(t,X,Y)=>t.c.m.map((m,i)=>[Math.hypot(X-t.x-seatX(t,i),(Y-t.y-seatDY(t,i)+10)*.8),i]).sort((a,b)=>a[0]-b[0])[0][1];
 function swapped(c,who,k){const seats=c.m.map(m=>m.seat);if(k===undefined||k===seats[who])return seats;const j=seats.indexOf(k);if(j>=0)seats[j]=seats[who];seats[who]=k;
