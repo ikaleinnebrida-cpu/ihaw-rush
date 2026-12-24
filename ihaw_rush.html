@@ -147,7 +147,11 @@ setInterval(()=>{if(!ac||!S.music||document.hidden||ac.state!=='running')return;
   while(beatAt<ac.currentTime+.5){const k=beatN%TUNE.length;if(TUNE[k])tone(TUNE[k],beatAt,.22,.022,'triangle');if(k%4===0)tone(BASS[k/4],beatAt,.45,.035,'sine');if(k%2)tone(3200,beatAt,.03,.004,'square');beatN++;beatAt+=.24}}catch(e){}},150);
 addEventListener('pointerdown',audio,true);
 const say=t=>{note=t;noteT=2};
-const full=()=>hands.length>=2+S.hands;
+/* [claude_agent_01] v9, Code Specialist: Daily Shift ignores every shop bonus (upgrades, table 6's seats, décor tips).
+   Gameplay must read an upgrade through bonus(), never S.x directly. Owned items are never changed; art stays visible.
+   Tested: desktop Chromium; Daily matches with and without bonuses, Story and Endless keep them. Not tested: a phone, the app wrapper. */
+const bonus=k=>daily?0:S[k];
+const full=()=>hands.length>=2+bonus('hands');
 /* one look per customer type; the outfit takes the customer's colour */
 const LOOKS=[
  {type:'student',hair:'#2f2a4a',dark:'#17142b',eye:'#1f8fd6',trim:'#ffffff',style:'twin'},
@@ -165,7 +169,7 @@ const TRAITS={
  gamer:{name:'Gamer',note:'ignores chatting (headphones on)',chat:0}};
 const trait=(m,k)=>TRAITS[m.look.type][k]??BASE[k];
 const avg=(c,k)=>c.m.reduce((a,m)=>a+trait(m,k),0)/c.m.length;
-const tipOf=c=>Math.ceil(c.m.reduce((a,m)=>a+Math.max(0,c.p)/10*trait(m,'tip'),0)*(1+.03*Object.keys(S.decor).length));
+const tipOf=c=>Math.ceil(c.m.reduce((a,m)=>a+Math.max(0,c.p)/10*trait(m,'tip'),0)*(1+.03*(daily?0:Object.keys(S.decor).length)));
 const COLORS=['#f0303c','#1c78f0','#18a84a','#ffc400'];
 let newGroup=n=>({p:100,seed:Math.random()*9,m:Array.from({length:n},()=>{const color=COLORS[Math.random()*COLORS.length|0];const menu=L.menu||MENU;return{color,dish:menu[Math.random()*menu.length|0],look:{...LOOKS[Math.random()*(L.kinds||5)|0],top:color},seed:Math.random()*9}})});
 const tableCount=(i=lv)=>endless||daily?6:i<3?4:i<6?5:6;
@@ -245,7 +249,7 @@ function act(o){
  if(o.seats&&o.c&&!(o.sip>0)&&!['bill','dirty','free'].includes(o.state)){const k=hands.findIndex(h=>h.drink);if(k>=0){hands.splice(k,1);o.sip=SIP;const had=o.c.drinks||0;o.c.drinks=had+1;o.c.p=Math.min(100,o.c.p+avg(o.c,'drink')*.5**had);pop(had?'Another drink +♥':'Cold drink! +♥',o.x,o.y-50,'#9fe8ff');beep(1000,.15)}}
  if(o===KITCHEN){let did=0;
   hands=hands.filter(h=>{if(!h.ticket)return true;tickets.push(h.ticket);return false});
-  while(tickets.length){const t=tickets.shift();const cook=Math.max(...t.c.m.map(m=>DISHES[m.dish].cook))*(1-.18*S.grill);ready.push({t,cook,total:cook});did=1}
+  while(tickets.length){const t=tickets.shift();const cook=Math.max(...t.c.m.map(m=>DISHES[m.dish].cook))*(1-.18*bonus('grill'));ready.push({t,cook,total:cook});did=1}
   for(let i=0;i<ready.length;i++)if(ready[i].cook<=0&&!full()){hands.push({dish:ready[i].t});ready.splice(i--,1);did=1}
   if(did)beep(500);return}
  if(o===SINK){const n=hands.filter(h=>h.dirty).length;if(n){hands=hands.filter(h=>!h.dirty);washing=2;earned+=n*5;score('₱'+n*5,'',SINK.x,SINK.y-24,MONEY);beep(350,.2)}return}
@@ -332,18 +336,18 @@ function update(dt){flair=Math.max(0,flair-dt);cool=Math.max(0,cool-dt);idle=que
  if(!line.length&&tables.every(t=>t.state==='free'))spawn=Math.min(spawn,1.5);
  if(endless){if(lost>=3)return end();if(!pending.length)pending.push(2+(Math.random()*3|0));L.gap=Math.max(6,L.gap-dt/40)}
  if(spawn<=0&&line.length<3&&pending.length){const group=newGroup(pending.shift());crowd.push(...group.m);line.push(group);spawn=L.gap}
- const drain=Math.max(1.2,L.drain-S.fan*.35)*(teaching()?.5:1)*dt;
+ const drain=Math.max(1.2,L.drain-bonus('fan')*.35)*(teaching()?.5:1)*dt;
  line.forEach(c=>c.p-=drain*.8*avg(c,'drain'));
  if(line.some(c=>c.p<=0)){line.forEach((c,i)=>{if(c.p<=0){const x0=linePos(i)[0]-(c.m.length-1)*12;leaveGroup(c,k=>x0+k*24,linePos(i)[1]-24,false)}});line=line.filter(c=>c.p>0);queue=queue.filter(q=>!q.group||line.includes(q.group)); /* [claude_agent_01] free the queue slot */earned=Math.max(0,earned-20);lost++;say('Someone left! -₱20');beep(120,.25)}
  tables.forEach(t=>{t.age+=dt;
   if(t.sip>0&&t.c){t.sip-=dt;t.c.p=Math.min(100,t.c.p+4*dt);return}
   if(t.state==='menu'&&(t.t-=dt)<=0)set(t,'ready');
   else if(t.state==='eating'&&(t.t-=dt)<=0)set(t,'bill');
-  if(['ready','ordered','bill'].includes(t.state)&&(t.c.p-=drain*avg(t.c,'drain')*(1-.08*S.chairs))<=0){tickets=tickets.filter(k=>k!==t);ready=ready.filter(r=>r.t!==t);hands=hands.filter(h=>h.dish!==t&&h.ticket!==t);leaveTable(t,false);t.c=null;set(t,'free');queue=queue.filter(q=>q!==t); /* [claude_agent_01] drop queued taps so Ren doesn't walk to an empty table */ earned=Math.max(0,earned-20);lost++;say('Walkout! -₱20');beep(120,.25)}});
+  if(['ready','ordered','bill'].includes(t.state)&&(t.c.p-=drain*avg(t.c,'drain')*(1-.08*bonus('chairs')))<=0){tickets=tickets.filter(k=>k!==t);ready=ready.filter(r=>r.t!==t);hands=hands.filter(h=>h.dish!==t&&h.ticket!==t);leaveTable(t,false);t.c=null;set(t,'free');queue=queue.filter(q=>q!==t); /* [claude_agent_01] drop queued taps so Ren doesn't walk to an empty table */ earned=Math.max(0,earned-20);lost++;say('Walkout! -₱20');beep(120,.25)}});
  ready.forEach(r=>r.cook-=dt);
  if(busy>0)busy-=dt;
  else{chatting=false;while(queue[0]?.group&&!line.includes(queue[0].group))queue.shift();const o=queue[0];
-  if(o){const[tx,ty]=o.stand||(LAND?[o.x,o.y-(o.seats===4?32:16)]:[o.x,o.y+52]),v=((LAND?290:230)+S.shoes*70)*dt;
+  if(o){const[tx,ty]=o.stand||(LAND?[o.x,o.y-(o.seats===4?32:16)]:[o.x,o.y+52]),v=((LAND?290:230)+bonus('shoes')*70)*dt;
    const ahead=(me.path?.[0]?.[0]??tx)-me.x;if(Math.abs(ahead)>4)me.face=ahead<0?-1:1;
    if(walk(o,tx,ty,v)){queue.shift();act(o)}else me.step+=dt*14}}
  if(!pending.length&&!line.length&&tables.every(t=>t.state==='free')&&hands.every(h=>h.drink||h.sauce))end()}
@@ -486,7 +490,7 @@ function shop(){const top=P.scrollTop;screen('Shop',`<p style="margin:4px">Savin
  const head=t=>P.insertAdjacentHTML('beforeend',`<p style="margin:10px 0 2px;color:#ffd23f">${t}</p>`);
  head('Upgrades');
  UPGRADES.forEach(([k,n,base,d])=>item(`${n} (${S[k]}/2)<br><small>${d}</small>`,(S[k]+1)*base,S[k]>=2,()=>S[k]++));
- {const locked=S.unlocked<BIG4.level,b=item(`4-seat table (${S.big4?1:0}/1)<br><small>Table 6 seats four. Not in Daily Shift</small>`,Math.round(BIG4.price*HEAT[diffOf(S)].price/10)*10,!!S.big4,()=>S.big4=1);
+ {const locked=S.unlocked<BIG4.level,b=item(`4-seat table (${S.big4?1:0}/1)<br><small>Table 6 seats four. Off in Daily Shift</small>`,Math.round(BIG4.price*HEAT[diffOf(S)].price/10)*10,!!S.big4,()=>S.big4=1);
   if(locked){b.disabled=true;b.insertAdjacentHTML('beforeend',`<br><small>🔒 Opens at level ${BIG4.level}</small>`)}}
  head('Décor · each adds +3% tips');
  DECOR.forEach(([k,n,cost])=>item(n,cost,!!S.decor[k],()=>S.decor[k]=1));
@@ -1243,7 +1247,8 @@ const seeded=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imu
 let guestRng=Math.random,askRng=Math.random;
 const freshGroup=newGroup;newGroup=n=>{if(!daily)return freshGroup(n);const real=Math.random;Math.random=guestRng;try{return freshGroup(n)}finally{Math.random=real}};
 const DAILY=()=>({...LEVELS[6],name:'Daily Shift',groups:[2,2,3,4,2,1,3,4,2,3],gap:9,goal:1e9,expert:1e9,kinds:5,menu:MENU.slice(0,4)});
-function playDaily(){endless=false;daily=true;lv=6;start()}
+const DAILY_NOTE='Shop bonuses are off so everyone plays the same shift.';
+function playDaily(){screen('Daily Shift',`<p>${DAILY_NOTE}</p>`);btn('Start shift',()=>{endless=false;daily=true;lv=6;start()});btn('Main menu',home,true)}
 // [claude_agent_01] brownout skill: 'expert' = already 2 stars here; 'casual' = no 2 stars on the night before. Daily is the same for all.
 const skill=()=>daily||endless?'normal':S.stars[lv]===2?'expert':S.stars[lv-1]===2?'normal':'casual';
 const BLACKOUT={casual:14,normal:18,expert:24};
@@ -1284,7 +1289,7 @@ const act0=act;act=function(o){
   for(let i=0;i<8;i++)coins.push({x:o.x+(i%3-1)*14,y:o.y-10,t:-i*.05});beep(1320,.06);setTimeout(()=>beep(1760,.18),90);pop('Cha-ching!',o.x,o.y-84,'#ffd23f',14)}};
 function endDaily(){on=false;const d=today(),best=S.daily?.date===d?S.daily.best:0;
  S.daily={date:d,best:Math.max(best,earned)};S.bank+=Math.max(0,earned-best);save();
- screen('Daily Shift done',`<p>${String(d).replace(/(\d{4})(\d\d)(\d\d)/,'$1-$2-$3')}</p><p style="font-size:30px;margin:4px">₱${earned}</p><p>Today's best ₱${S.daily.best} · Served ${served} · Lost ${lost}</p>`);
+ screen('Daily Shift done',`<p>${String(d).replace(/(\d{4})(\d\d)(\d\d)/,'$1-$2-$3')}</p><p style="font-size:30px;margin:4px">₱${earned}</p><p>Today's best ₱${S.daily.best} · Served ${served} · Lost ${lost}</p><p><small>${DAILY_NOTE}</small></p>`);
  btn('Share score',()=>shareDaily(S.daily.best));btn('Play again',start);btn('Main menu',home,true)}
 // [claude_agent_01] native share sheet, else clipboard, else show the text to copy by hand.
 function shareDaily(n){const text=`Ihaw Rush Daily ${today()}: ₱${n}. Can you beat it?`,show=()=>P.insertAdjacentHTML('beforeend',`<p style="user-select:text">${text}</p>`);
