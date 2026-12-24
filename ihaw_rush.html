@@ -133,7 +133,7 @@ function readSlot(n){let t;try{t=localStorage.getItem(slotKey(n))}catch(e){retur
 function starCount(s){return LEVELS.reduce((a,l,i)=>a+Math.min(2,+s.stars?.[i]||0),0)}
 try{slot=+localStorage.getItem('ihawSlot')||1}catch(e){}
 if(![1,2,3].includes(slot))slot=1;
-const VERSION=13,NOTES=[['lock','New lock design','A grill-flame padlock marks what’s locked.'],['flame','New level transition','A flame “RUSH!” leads into each level.']];
+const VERSION=14,NOTES=[['hat','Santa hats','Ren, Gwen and the chef are ready for Christmas.'],['star','Christmas is here','New lights, parols and snow. Turn it off in Options.']];
 let showNotes=false;const seenNotes=()=>{showNotes=false;try{localStorage.setItem('ihawVer',VERSION)}catch(e){}};
 try{const v=+localStorage.getItem('ihawVer')||0,had=[1,2,3].some(n=>localStorage.getItem(slotKey(n))!==null);showNotes=v<VERSION&&(had||v>0);if(!showNotes)seenNotes()}catch(e){}
 const modesOpen=()=>S.gate!==1||S.stars[0]>=1;[1,2,3].forEach(readSlot);
@@ -442,9 +442,9 @@ function judgment(stars,kept,last){const port=!LAND,w=port?360:720,h=port?600:36
   money.textContent=Math.round(total*Math.min(1,t/1.1));
   const main=g;g=ctx;g.setTransform(DPR,0,0,DPR,0,0);judgeArt(stars,fan,t,w,h);g=main;
   requestAnimationFrame(frame)})()}
-function toggles(redraw){btn('Level transition: '+(S.anime===false?'Simple':'Anime'),()=>{S.anime=S.anime===false;save();redraw()},true);btn('Graphics: '+GFX[S.gfx],()=>{const k=Object.keys(GFX);S.gfx=k[(k.indexOf(S.gfx)+1)%3];save();applyGfx();redraw()},true);btn('Sound effects: '+(S.sfx?'on':'off'),()=>{S.sfx=!S.sfx;save();beep(700);redraw()},true);btn('Music: '+(S.music?'on':'off'),()=>{S.music=!S.music;save();redraw()},true)}
-function peek(){const c=document.createElement('canvas');c.width=600;c.height=270;c.style.cssText='display:block;position:static;width:170px;height:auto;margin:0 auto';
- const keep={g,me,hands,busy,flair,T};g=c.getContext('2d');g.scale(3,3);
+function toggles(redraw){if(inSeason())btn('Christmas theme: '+(S.xmas===false?'Off':'On'),()=>{S.xmas=S.xmas===false;save();redraw()},true);btn('Level transition: '+(S.anime===false?'Simple':'Anime'),()=>{S.anime=S.anime===false;save();redraw()},true);btn('Graphics: '+GFX[S.gfx],()=>{const k=Object.keys(GFX);S.gfx=k[(k.indexOf(S.gfx)+1)%3];save();applyGfx();redraw()},true);btn('Sound effects: '+(S.sfx?'on':'off'),()=>{S.sfx=!S.sfx;save();beep(700);redraw()},true);btn('Music: '+(S.music?'on':'off'),()=>{S.music=!S.music;save();redraw()},true)}
+function peek(){const c=document.createElement('canvas');c.width=600;c.height=xmasOn()?306:270;c.style.cssText='display:block;position:static;width:170px;height:auto;margin:0 auto';
+ const keep={g,me,hands,busy,flair,T};g=c.getContext('2d');g.scale(3,3);if(xmasOn())g.translate(0,12);
  me={x:0,y:28,face:1,step:0};hands=[];busy=0;flair=0;T=1;
  g.save();g.translate(100,40);g.scale(1.6,1.6);waiter();g.restore();
  box(34,52,132,36,6,'#2f5d50','#a8632c',5);text('MENU',100,77,17,'#fdf8e8');
@@ -460,6 +460,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&rushing)ru
 const FIRE='M12 11c3 3 4 4 4 6a4 4 0 0 1-8 0c0-2 2-3 2-5 1 1 1 2 1 2s2-1 1-3z';
 const LOCK=`<svg class="lk" viewBox="0 0 24 24" aria-label="Locked"><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="#2a0f1f" stroke-width="5"/><path d="M7 10V7a5 5 0 0 1 10 0v3" fill="none" stroke="#d5dde6" stroke-width="2"/><rect x="3" y="9" width="18" height="14" rx="3" fill="#ffd23f" stroke="#2a0f1f" stroke-width="2"/><path d="${FIRE}" fill="#e3242b" transform="translate(0 0)"/></svg>`;
 const FLAME=`<svg class="lk" viewBox="5 8 14 16"><path d="${FIRE}" fill="#ff6a2b" stroke="#2a0f1f" stroke-width="1.6"/></svg>`;
+const HAT=`<svg class="lk" viewBox="0 0 24 24"><path d="M4 17C5 6 13 2 18 8c2 2 3 4 3 7l-4-4 1 6z" fill="#e8303a" stroke="#2a0f1f" stroke-width="1.6"/><rect x="2" y="16" width="18" height="5" rx="2.5" fill="#fff" stroke="#2a0f1f" stroke-width="1.6"/></svg>`;
+const STAR=`<svg class="lk" viewBox="0 0 24 24"><path d="M12 2l3 7h7l-6 4 3 8-7-5-7 5 3-8-6-4h7z" fill="#e3242b" stroke="#2a0f1f" stroke-width="1.6"/></svg>`;
 function lockLine(b,level){let n=b.querySelector('.need');const more=n?' · '+n.textContent.trim():'';
  if(!n){n=document.createElement('small');n.className='need';b.append(document.createElement('br'),n)}n.innerHTML=`${LOCK} Opens at level ${level}${more}`}
 let flameArt=null;
@@ -713,6 +715,7 @@ function waiter(){const x=me.x,y=me.y,moving=on&&queue.length&&busy<=0,s=moving?
  if(hype)shape('#fff',()=>{g.moveTo(-5,8);g.quadraticCurveTo(0,17,6,7);g.closePath()},INK,1.2);
  else if(talking)oval(0,10,2.8,1.5+Math.abs(Math.sin(T*12))*2,'#b8405a',INK,1);else if(checking)oval(0,11,1.8,1.8,'#b8405a',INK,1);else shape(null,()=>g.arc(me.face,7.5,3.6,.5,2.64),INK,1.4);
  if(gw){gwenHair();[-1,1].forEach(k=>stroke([k*11+me.face,0,k*13.5+me.face,-2],INK,1.4))}else renHair();
+ if(xmasOn())santaHat(gw?-1:1);
  /* face towel: round the neck, flipped over the shoulder on a combo */
  const f=hype?Math.sin((1-flair/.9)*Math.PI):0;
  if(!gw){limb([-10,17,0,21,10,17],'#fff',4.5);limb([-9,19,-11,34],'#fff',5);stroke([-13,31,-8,31],'#d8453a',2);
@@ -753,8 +756,9 @@ function chef(cooking){
  /* head, spiky hair, toque */
  oval(0,73,15,15,D,null);
  poly_([-15,68,-22,82,-13,79,-14,89,-6,83]);poly_([15,68,22,82,13,79,13,89,6,83]);
- box(-10,50,20,12,2,D,null);oval(-8,51,8,7,D,null);oval(0,47,10,8,D,null);oval(8,51,8,7,D,null);
+ if(!xmasOn()){box(-10,50,20,12,2,D,null);oval(-8,51,8,7,D,null);oval(0,47,10,8,D,null);oval(8,51,8,7,D,null);}
  box(-15,62,30,6,2,'#c8372d',null);poly_([-13,67,-7,77,-4,68,1,75,4,68,11,76,13,67]);
+ if(xmasOn()){g.save();g.translate(0,77);santaHat(1);g.restore()}
  /* face */
  const blink=!star&&!cooking&&!done&&T%3<.14;
  [-6,6].forEach(x=>{const s=Math.sign(x);
@@ -1106,7 +1110,7 @@ let homeAt=0;
 function home(){homeAt=performance.now();on=false;paused=false;story=null;endless=false;daily=false;P.hidden=true;M.hidden=false;M.querySelector('span').textContent='Player: '+(S.name||'Player');const menu=document.querySelectorAll('#board button');menu[0].textContent=S.hero?heroName()+"'s Story":'Start Story Mode';
  ['Endless Shift','Daily Shift'].forEach((t,i)=>menu[i+1].innerHTML=(modesOpen()?'':LOCK+' ')+t);
  if(damaged.size&&!warned){warned=true;M.hidden=true;screen('Save problem',`<p>Save slot ${[...damaged].join(', ')} couldn’t be read. ${locked.size?'No backup could be made, so nothing will be saved to it this time. Free up storage and reopen the game.':'A copy of the original was kept as a backup on this device. The slot now starts fresh.'}</p>`);btn('OK',home,true)}
- else if(showNotes){screen('What’s new <small>v13</small>',`<div class="notes">${NOTES.map(([k,h,t])=>`<div><i>${k==='lock'?LOCK:FLAME}</i><span><b>${h}</b><br>${t}</span></div>`).join('')}</div>`);P.classList.add('solid');btn('OK',()=>{seenNotes();home()},true)}}
+ else if(showNotes){screen('What’s new <small>v14</small>',`<div class="notes">${NOTES.map(([k,h,t])=>`<div><i>${k==='hat'?HAT:STAR}</i><span><b>${h}</b><br>${t}</span></div>`).join('')}</div>`);P.classList.add('solid');btn('OK',()=>{seenNotes();home()},true)}}
 function go(f){M.hidden=true;f()}
 function scores(){const top=(S.top||[]).map((t,i)=>`<div>${i+1}. ${t.n.replace(/</g,'&lt;')}: ₱${t.p}</div>`).join('')||'<p>No endless shifts yet.</p>';
  screen('High scores',`<h3>Endless Shift</h3>${top}<h3>Career</h3>${LEVELS.map((l,i)=>`<div>${i+1}. ${l.name}: ₱${S.best[i]||0}</div>`).join('')}`);btn('Main menu',home,true)}
@@ -1114,7 +1118,7 @@ function help(){screen('Help',[['Seat','Drag guests to a table. Matching chair c
 function options(){screen('Options','');btn('Move seated guests: '+(S.reseat?'on':'off'),()=>{S.reseat=!S.reseat;save();options()},true);btn('Colour symbols: '+(S.symbols?'on':'off'),()=>{S.symbols=!S.symbols;save();options()},true);btn('Reduce effects: '+(calm()?'on':'off'),()=>{S.calm=!calm();save();applyCalm();options()},true);toggles(options);btn('Main menu',home,true)}
 // [claude_agent_01] profile picker. Device settings and high scores follow you across slots; progress does not.
 const esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
-function useSlot(n,fresh){save();const d=readSlot(n)||JSON.parse(FRESH);['sfx','music','reseat','gfx','symbols','calm','port','top'].forEach(k=>{if(S[k]!==undefined)d[k]=S[k]});
+function useSlot(n,fresh){save();const d=readSlot(n)||JSON.parse(FRESH);['sfx','music','reseat','gfx','symbols','calm','port','top','anime','xmas'].forEach(k=>{if(S[k]!==undefined)d[k]=S[k]});
  Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,JSON.parse(FRESH),d,fresh);slot=n;save();home()}
 /* [claude_agent_01] v6, Code Specialist
    Changed: three save cards in one row, small Delete inside each card, Rename and Cancel share a row.
@@ -1155,7 +1159,7 @@ function heroGwen(x,y,s){g.save();g.translate(x,y);g.scale(s,s);const P='#2b3560
  g.save();g.translate(0,-91);g.rotate(.09);g.scale(.82,.82);gwenTail();
  shape(SKIN,()=>{g.moveTo(-15,-4);g.bezierCurveTo(-16,9,-7,17,0,19);g.bezierCurveTo(7,17,16,9,15,-4);g.bezierCurveTo(13,-22,-13,-22,-15,-4)});
  [-7,7].forEach((x,i)=>{if(T%5<.13)return stroke([x-4,3,x+4,3],INK,1.8);eye(x,3,'#8a4b22','open');stroke([x+(i?4:-4),0,x+(i?7:-7),-2],INK,1.5)});
- shape('#fff',()=>{g.moveTo(-4,10);g.quadraticCurveTo(0,15,4,10);g.closePath()},INK,1.2);gwenHair();g.restore();g.restore()}
+ shape('#fff',()=>{g.moveTo(-4,10);g.quadraticCurveTo(0,15,4,10);g.closePath()},INK,1.2);gwenHair();if(xmasOn()){g.translate(0,-2);santaHat(-1)}g.restore();g.restore()}
 /* title-screen Ren: relaxed stance, hand in pocket, skewer resting on his shoulder. x,y = between his feet */
 function hero(x,y,s){if(S.hero==='gwen')return heroGwen(x,y,s);g.save();g.translate(x,y);g.scale(s,s);
  const P='#2b3560',br=Math.sin(T*1.6)*.5;
@@ -1173,7 +1177,7 @@ function hero(x,y,s){if(S.hero==='gwen')return heroGwen(x,y,s);g.save();g.transl
  /* calm half-lidded eyes and a small smirk */
  [-6,6].forEach(x=>{if(T%5<.13)return stroke([x-4,2,x+4,2],INK,1.6);oval(x,2.5,2.6,2.8,'#8a4b22',INK,.8);oval(x-.8,1.6,.8,.9,'#fff',null);stroke([x-4.5,0,x+4.5,-.5],INK,2.2)});
  stroke([-10,-4,-3,-3.5],INK,1.4);stroke([3,-4,10,-5.5],INK,1.4);stroke([-2,9,2,9.5,5,7.5],INK,1.3);stroke([7,7,11,5.5],'#3a2438aa',1.3);
- g.scale(.82,.82);renHair();g.restore();
+ g.scale(.82,.82);renHair();if(xmasOn()){g.translate(0,-2);santaHat(1)}g.restore();
  /* skewer over the shoulder, with a curl of smoke */
  limb([10,-72,24,-60],'#fff',5.5);limb([24,-60,19,-71],SKIN,3.8);
  g.save();g.translate(20,-74);g.rotate(-.55);skewer(12,0,0);g.restore();oval(19,-72,3.2,3.2,SKIN,INK,1);
@@ -1189,7 +1193,7 @@ function sunset(){const sx=LAND?510:240,sy=LAND?232:380;
  const floor=H-(LAND?52:96);
  for(let i=0;i*46<W+46;i++){const h=34+(i*37%5)*13,x=i*46-10;g.fillStyle='#5b1f4f';g.fillRect(x,floor-h,44,h);g.beginPath();g.moveTo(x-3,floor-h);g.lineTo(x+22,floor-h-14);g.lineTo(x+47,floor-h);g.fill();g.fillStyle='#ffd23f';if(i%2)g.fillRect(x+12,floor-h+10,7,9)}
  g.fillStyle='#2a0f1f';g.fillRect(0,floor,W,H-floor);stroke([0,floor,W,floor],'#ff8a3d',3);
- stroke([0,8,W*.3,20,W*.55,10,W*.8,22,W,8],INK,1.5);for(let i=0;i*60<W;i++){const x=i*60+28,y=24+Math.sin(T*1.6+i)*2;oval(x,y,9,11,'#ef3b45',INK,1.5);stroke([x-7,y,x+7,y],'#ffd23f',1.5)}
+ if(!xmasOn()){stroke([0,8,W*.3,20,W*.55,10,W*.8,22,W,8],INK,1.5);for(let i=0;i*60<W;i++){const x=i*60+28,y=24+Math.sin(T*1.6+i)*2;oval(x,y,9,11,'#ef3b45',INK,1.5);stroke([x-7,y,x+7,y],'#ffd23f',1.5)}}
  for(let i=0;i<9;i++){const q=(T*.12+i*.23)%1;g.globalAlpha=.3*(1-q);oval((i*97)%W+Math.sin(T+i)*14,floor+10-q*170,8+q*22,7+q*17,'#fff',null);g.globalAlpha=1}
  for(let i=0;i<26;i++){const q=(T*(.16+i%4*.04)+i*.137)%1;g.globalAlpha=1-q;oval((i*61)%W+Math.sin(T*2+i)*9,H-q*H*.8,1.8+i%3*.6,1.8+i%3*.6,i%2?'#ffd23f':'#ff6a2b',null);g.globalAlpha=1}}
 /* 1B. logo that slams in with a flame behind it */
@@ -1459,6 +1463,47 @@ act=function(o){if(o!==SINK)return a5Act(o);
 /* rotating upright mid-shift pauses the game */
 matchMedia('(orientation:portrait) and (pointer:coarse)').addEventListener('change',e=>{if(e.matches&&on&&!paused)pauseMenu()});
 applyHeat();
+/* [claude_agent_01] v14, Code Specialist, from v14_spec.md: Christmas theme (1 Dec to 6 Jan, phone date; Options can turn it off).
+   Hats by claude_agent_03, drawXmas() by claude_agent_06 (changed here: Low+Reduce effects combine; parols and title gap scale down on small screens).
+   No gameplay, balance, goal or Daily changes. Tested: desktop Chromium. Not tested: a phone, the app wrapper. */
+const inSeason=(d=new Date())=>d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=6);
+const xmasOn=()=>inSeason()&&S.xmas!==false;
+/* [claude_agent_03] Santa hat in head-local coordinates, so it follows every bob, tilt and scale. side = which way the tip flops. */
+function santaHat(side){const w=Math.sin(T*4)*1.6;g.save();g.scale(side,1);
+ shape('#e8303a',()=>{g.moveTo(-15,-11);g.bezierCurveTo(-13,-29,3,-35,13,-27);g.bezierCurveTo(20,-24,25,-18,25,-11+w);g.lineTo(19,-10+w);g.bezierCurveTo(17,-17,14,-19,11,-18);g.lineTo(15,-11);g.closePath()},INK,1.5);
+ shape('#a81830',()=>{g.moveTo(3,-13);g.quadraticCurveTo(11,-18,11,-26);g.quadraticCurveTo(17,-21,11,-18);g.lineTo(15,-11);g.closePath()},null);
+ stroke([-10,-17,-7,-25,1,-28],'#ff8a8a',1.8);
+ const fur=[[-15,-9],[-8,-11],[0,-12],[8,-11],[15,-9]];fur.forEach(([a,b])=>oval(a,b,5.6,5,INK,null));oval(22,-8+w,5.8,5.8,INK,null);
+ fur.forEach(([a,b])=>oval(a,b,4.4,3.8,'#fff',null));oval(22,-8+w,4.6,4.6,'#fff',null);/* [claude_agent_05] removed brim line that showed across the hat */g.restore()}
+function drawXmas(q,W,H,t,mode,map,holes){
+const low=mode.includes('low'),still=mode.includes('still'),k=Math.min(1,W/780,H/360);let s=7;const R=()=>(s=s*16807%2147483647)/2147483647;
+// snow first, then cut holes so it stays behind buttons
+for(let i=0,n=low?16:still?24:48;i<n;i++){const x0=R()*W,y0=R()*H,r=1+R()*1.6,v=18+R()*22,y=still?y0:(y0+t*v)%H,x=x0+(still?0:Math.sin(t*.8+i)*6);q.fillStyle='rgba(255,255,255,'+(low?.8:.55+R()*.35)+')';q.beginPath();q.arc(x,y,r,0,7);q.fill()}
+for(const b of holes)q.clearRect(b.x-3,b.y-3,b.width+8,b.height+8);
+const cols=['#ffd23f','#ff4d4d','#5fe08a','#6cc8ff'],n=low?12:22;
+q.strokeStyle='#2a0f1f';q.lineWidth=2;q.beginPath();for(let x=0;x<=W;x+=4)q.lineTo(x,3+4*Math.abs(Math.sin(x/W*Math.PI*4)));q.stroke();
+for(let i=0;i<n;i++){const x=(i+.5)*W/n;if(map&&Math.abs(x-W/2)<125*k+8)continue;const y=6+4*Math.abs(Math.sin(x/W*Math.PI*4)),col=cols[i%4],a=(low||still)?1:.75+.25*Math.sin(t*2+i*1.6);
+ if(mode==='high'){const G=q.createRadialGradient(x,y+2,0,x,y+2,13);G.addColorStop(0,col+'88');G.addColorStop(1,col+'00');q.globalAlpha=a;q.fillStyle=G;q.fillRect(x-13,y-11,26,26)}
+ q.globalAlpha=a;q.fillStyle=col;q.strokeStyle='#2a0f1f';q.lineWidth=1.5;q.beginPath();q.ellipse(x,y+3,3.2,4.6,0,0,7);q.fill();q.stroke();q.globalAlpha=1}
+// parol: five-point star lantern with ring and tails
+const parol=(x,y,r,col)=>{q.save();q.translate(x,y);q.strokeStyle='#2a0f1f';q.lineWidth=2;q.beginPath();q.moveTo(0,-y+8);q.lineTo(0,-r);q.stroke();
+ if(mode==='high'){const G=q.createRadialGradient(0,0,r*.4,0,0,r*2);G.addColorStop(0,'#ffe13566');G.addColorStop(1,'#ffe13500');q.fillStyle=G;q.fillRect(-r*2,-r*2,r*4,r*4)}
+ q.strokeStyle='#ffd23f';q.lineWidth=2;for(const k of[-1,1])for(let j=0;j<3;j++){q.beginPath();q.moveTo(k*r*.55,r*.75);q.lineTo(k*r*.55+(j-1)*4,r*1.55);q.stroke()}
+ const star=(R1,f)=>{q.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,m=i%2?R1*.45:R1;q.lineTo(Math.cos(a)*m,Math.sin(a)*m)}q.closePath();q.fillStyle=f;q.fill()};
+ q.strokeStyle='#2a0f1f';q.lineWidth=2.5;q.beginPath();q.arc(0,0,r*1.05,0,7);q.strokeStyle='#ffd23f';q.stroke();star(r,col);q.strokeStyle='#2a0f1f';q.stroke();star(r*.5,'#fff6df');q.restore()};
+if(map){parol(34*k,48*k,17*k,'#e3242b');parol(W-34*k,48*k,17*k,'#2fae66')}else{parol(W-70*k,178*k,14*k,'#2fae66');parol(W-30*k,112*k,18*k,'#e3242b')}
+}
+let xmasCanvas=null,xmasSig='';
+function xmasFrame(ms){requestAnimationFrame(xmasFrame);const map=!P.hidden&&!!P.querySelector('.stop'),menu=!M.hidden&&P.hidden&&!story,show=xmasOn()&&(map||menu)&&!rushing;
+ if(!show){if(xmasCanvas&&xmasSig){xmasCanvas.style.display='none';xmasSig=''}return}
+ if(!xmasCanvas){xmasCanvas=document.createElement('canvas');xmasCanvas.id='xmas';xmasCanvas.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:50;pointer-events:none';document.body.append(xmasCanvas)}
+ const c=xmasCanvas,W=innerWidth,H=innerHeight,r=Math.min(2,devicePixelRatio||1),mode=calm()?(S.gfx==='low'?'low still':'still'):S.gfx==='low'?'low':'high';
+ const holes=[...document.querySelectorAll('button,.jsub,.tag,#who')].map(e=>e.getBoundingClientRect()).filter(b=>b.width);
+ const sig=[W,H,r,map,mode,...holes.map(b=>[b.x|0,b.y|0,b.width|0])].join();c.style.display='block';
+ if(mode.includes('still')&&sig===xmasSig)return;xmasSig=sig;
+ if(c.width!==Math.round(W*r)||c.height!==Math.round(H*r)){c.width=Math.round(W*r);c.height=Math.round(H*r)}
+ const q=c.getContext('2d');q.setTransform(r,0,0,r,0,0);q.clearRect(0,0,W,H);drawXmas(q,W,H,ms/1000,mode,map,holes)}
+requestAnimationFrame(xmasFrame);
 </script>
 </body>
 </html>
