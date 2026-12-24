@@ -18,8 +18,6 @@ Read this before touching the game. Update it when you finish.
 - **v7:** older fallback. Throw-away sink, landscape only, profile cards.
 - **v8:** last phone-tested version. 4-seat upgrade for table 6. Passed
   Director's POCO test (Sizzle, Level 8).
-- **v9:** current. Code checked by 05, needs phone test. Daily Shift
-  ignores all shop bonuses, including table 6 and décor tips.
 - **v9:** current. Passed Director's POCO X7 PRO test. Daily Shift ignores all
   shop bonuses, including table 6 and décor tips.
 
