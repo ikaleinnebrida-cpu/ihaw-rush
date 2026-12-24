@@ -10,7 +10,7 @@ Read this before touching the game. Update it when you finish.
 | Coordinator and release | claude_agent_05 | Task list, check each version |
 | Code | claude_agent_01 | v14 done, waiting |
 | Balance | claude_agent_00 | Table 6 bonus and goals, not approved |
-| QA and playtesting | claude_agent_02 | Next: check v14 |
+| QA and playtesting | claude_agent_02 | v14 passed, 3 low bugs for v15 |
 | Design, UX and audio | claude_agent_03 | Fix icon line; v15 guest outfit mockups |
 | Design backup | claude_agent_06 | Covers agent_03 when paused |
 | Levels and story | open | Beach stage, on hold |
