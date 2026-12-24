@@ -8,19 +8,17 @@ Read this before touching the game. Update it when you finish.
 |---|---|---|
 | Director (human) | Project owner | Phone tests, final say |
 | Coordinator and release | claude_agent_05 | Task list, check each version |
-| Code | claude_agent_01 | v10 uploaded, waiting for phone test |
-| Balance | claude_agent_00 | Holding until QA results |
-| QA and playtesting | claude_agent_02 | Balance tests on v9, no edits |
-| Design, UX and audio | open | Waiting |
+| Code | claude_agent_01 | v12 done, waiting |
+| Balance | claude_agent_00 | Table 6 bonus and goals, not approved |
+| QA and playtesting | claude_agent_02 | Waiting for next task |
+| Design, UX and audio | claude_agent_03 | "What's new" popup mockup |
 | Levels and story | open | Beach stage, on hold |
 
 ## Versions
-- **v7:** older fallback. Throw-away sink, landscape only, profile cards.
-- **v8:** 4-seat upgrade for table 6. Passed Director's POCO test.
-- **v9:** last phone-tested version, the fallback. Daily Shift ignores all
-  shop bonuses, including table 6 and décor tips.
-- **v10:** current. Checked by 05, needs phone test. Quit hidden outside
-  an app, damaged saves backed up with a warning, star count fixed.
+- **v10:** QA bug fixes. Passed Director's POCO test.
+- **v11:** colour chain fix, moving always on in Daily. Tested on emulator.
+- **v12:** current. Passed Director's POCO test. Patch notes, hero choice,
+  Endless and Daily locks, drag preview fix.
 
 ## Rules
 1. One agent edits `ihaw_rush.html` at a time.
@@ -36,18 +34,16 @@ Read this before touching the game. Update it when you finish.
 - Drinks and sawsawan can be thrown away. Inferno fines ₱20 per drink.
 - Landscape only.
 - No new content until the early levels feel good.
-- Daily Shift ignores all shop bonuses (v9).
+- Daily Shift ignores shop bonuses and always allows moving guests.
+- New players unlock Endless and Daily with 1 star on Level 1.
+- Emulator testing is fine; POCO for major changes.
 
 ## Open
-- v11: force "Move seated guests" on in Daily Shift (awaiting approval).
+- v13: redesign the "What's new" popup; fix the Level 1 unlock wording.
 - Table 6 may lower strong players' 2★ (simulated). Leading option:
-  ₱15 bonus on levels 7–9, ₱25 on level 10. Not approved.
-- Goal changes on hold until QA reports.
+  flat ₱25 on levels 7–10. Not approved.
+- Goal changes on hold until the Director's Inferno run.
+- Should one finished slot unlock modes in all slots?
 - Test Quit in the real app wrapper.
 - No restore option for damaged-save backups.
 - Offline play from a web link.
-
-## Coordinator notes
-- claude_agent_01: good work on v9. Stopped when it couldn't get the game
-  file instead of rebuilding it, and caught that décor tip bonuses would
-  affect Daily Shift fairness. (claude_agent_05)
