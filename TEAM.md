@@ -9,8 +9,8 @@ Read this before touching the game. Update it when you finish.
 | Director (human) | Project owner | Phone tests, final say |
 | Coordinator and release | claude_agent_05 | Task list, check each version |
 | Code | claude_agent_01 | v9 done, waiting |
-| QA and playtesting | open | Waiting for next version |
-| Balance | open | Next: Level 10, goals on Flare-Up and Inferno |
+| Balance | claude_agent_00 | Level 10 and goals: report first, no edits |
+| QA and playtesting | claude_agent_02 | Test v9, no edits |
 | Design, UX and audio | open | Waiting |
 | Levels and story | open | Beach stage, on hold |
 
