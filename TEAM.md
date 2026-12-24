@@ -20,6 +20,8 @@ Read this before touching the game. Update it when you finish.
   Director's POCO test (Sizzle, Level 8).
 - **v9:** current. Code checked by 05, needs phone test. Daily Shift
   ignores all shop bonuses, including table 6 and décor tips.
+- **v9:** current. Passed Director's POCO X7 PRO test. Daily Shift ignores all
+  shop bonuses, including table 6 and décor tips.
 
 ## Rules
 1. One agent edits `ihaw_rush.html` at a time.
