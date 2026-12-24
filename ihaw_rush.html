@@ -169,7 +169,11 @@ const tipOf=c=>Math.ceil(c.m.reduce((a,m)=>a+Math.max(0,c.p)/10*trait(m,'tip'),0
 const COLORS=['#f0303c','#1c78f0','#18a84a','#ffc400'];
 let newGroup=n=>({p:100,seed:Math.random()*9,m:Array.from({length:n},()=>{const color=COLORS[Math.random()*COLORS.length|0];const menu=L.menu||MENU;return{color,dish:menu[Math.random()*menu.length|0],look:{...LOOKS[Math.random()*(L.kinds||5)|0],top:color},seed:Math.random()*9}})});
 const tableCount=(i=lv)=>endless||daily?6:i<3?4:i<6?5:6;
-const mkTables=()=>TABLES.slice(0,tableCount()).map(([x,y,seats])=>({x,y,seats,w:seats===4?168:96,c:null,state:'free',t:0,age:0,dur:0,chairs:Array(seats).fill(null)}));
+/* [claude_agent_01] v8, Code Specialist: shop upgrade S.big4 turns landscape table 6 (bottom right) into a 4-seater.
+   Sold from level 7, which is also when table 6 first opens. Not used in Daily Shift. Missing in old saves = not owned.
+   Tested: desktop Chromium, scripted player. Not tested: a phone, the app wrapper. Goals unchanged. No second table upgrade. */
+const BIG4={at:5,level:7,price:400};
+const mkTables=()=>TABLES.slice(0,tableCount()).map(([x,y,n],i)=>{const seats=i===BIG4.at&&S.big4&&!daily&&LAND?4:n;return{x,y,seats,w:seats===4?168:96,c:null,state:'free',t:0,age:0,dur:0,chairs:Array(seats).fill(null)}});
 const fits=(t,c)=>t.state==='free'&&t.seats>=c.m.length;
 const chairX=t=>LAND?(t.seats===2?[-36,36]:[-40,40,-50,50]):t.seats===2?[-22,22]:[-20,20,-60,60];
 const chairDY=(t,k)=>LAND&&t.seats===4?(k<2?-16:12):0; /* by chair */
@@ -478,10 +482,12 @@ const TIPS=['Tap a table when the yellow card shows to take the order. Tap the k
 const UPGRADES=[['shoes','Faster shoes',250,'Waiter walks faster'],['hands','Serving tray',250,'Carry one more item'],['grill','Better grill',300,'Food cooks faster'],['fan','Electric fan',250,'Everyone stays patient longer'],['chairs','Cushioned chairs',300,'Seated guests stay patient longer']];
 const DECOR=[['plants','Potted plants',150],['bandera','Banderitas',250],['cloth','Checkered tablecloths',300],['rug','Red entrance rug',400],['lights','String lights',500]];
 function shop(){const top=P.scrollTop;screen('Shop',`<p style="margin:4px">Savings ₱${S.bank}</p>`);
- const item=(label,cost,done,buy)=>{btn(label+(done?' ✔':` · ₱${cost}`+(S.bank<cost?`<br><small>🔒 Need ₱${cost-S.bank} more</small>`:'')),()=>{S.bank-=cost;buy();save();beep(900,.15);shop()},true,done||S.bank<cost).style.cssText+=';margin:5px 0;padding:8px'};
+ const item=(label,cost,done,buy)=>{const b=btn(label+(done?' ✔':` · ₱${cost}`+(S.bank<cost?`<br><small>🔒 Need ₱${cost-S.bank} more</small>`:'')),()=>{S.bank-=cost;buy();save();beep(900,.15);shop()},true,done||S.bank<cost);b.style.cssText+=';margin:5px 0;padding:8px';return b};
  const head=t=>P.insertAdjacentHTML('beforeend',`<p style="margin:10px 0 2px;color:#ffd23f">${t}</p>`);
  head('Upgrades');
  UPGRADES.forEach(([k,n,base,d])=>item(`${n} (${S[k]}/2)<br><small>${d}</small>`,(S[k]+1)*base,S[k]>=2,()=>S[k]++));
+ {const locked=S.unlocked<BIG4.level,b=item(`4-seat table (${S.big4?1:0}/1)<br><small>Table 6 seats four. Not in Daily Shift</small>`,Math.round(BIG4.price*HEAT[diffOf(S)].price/10)*10,!!S.big4,()=>S.big4=1);
+  if(locked){b.disabled=true;b.insertAdjacentHTML('beforeend',`<br><small>🔒 Opens at level ${BIG4.level}</small>`)}}
  head('Décor · each adds +3% tips');
  DECOR.forEach(([k,n,cost])=>item(n,cost,!!S.decor[k],()=>S.decor[k]=1));
  btn('Level map',map);P.scrollTop=top}
