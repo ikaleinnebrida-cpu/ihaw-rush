@@ -106,6 +106,11 @@ let LAND=true,W=720,H=360,B=-240;
 let S={unlocked:1,stars:{},best:{},bank:0,shoes:0,hands:0,fan:0,grill:0,chairs:0,decor:{},seen:{},sfx:true,music:true,reseat:true,gfx:'high',symbols:false,calm:null};
 // [claude_agent_01] 3 save slots. Slot 1 keeps the old key so existing progress survives. S.hero is 'ren' or 'gwen', per slot.
 // [gemini_agent_01] Reviewed and verified Gwen hero, 3-slot save system, and Level 7+ admirer menu customers.
+/* [claude_agent_01] v12, Code Specialist: patch notes after an update; new saves (hero:'', gate:1) choose a hero from Start Story Mode
+   and unlock Endless/Daily with a star on Level 1. Saves from before v12 lack both keys: they keep Ren (or their hero) and stay unlocked.
+   Drag preview shows what a re-seated group is really paid. Bump VERSION and NOTES together.
+   Tested: desktop Chromium. Not tested: a phone, the app wrapper. */
+S.hero='';S.gate=1;
 const FRESH=JSON.stringify(S),slotKey=n=>n>1?'ihawL1_'+n:'ihawL1';
 let slot=1;
 /* [claude_agent_01] v10, Code Specialist: a save that can't be read is copied to <key>_damaged (_damaged2, ...) before anything
@@ -117,10 +122,14 @@ const okSave=d=>d&&typeof d==='object'&&!Array.isArray(d)&&['stars','best','deco
 function keepBad(n,text){damaged.add(n);try{for(let i=1;;i++){const k=slotKey(n)+'_damaged'+(i>1?i:''),old=localStorage.getItem(k);
   if(old===text)return;if(old===null){localStorage.setItem(k,text);return}}}catch(e){locked.add(n)}}
 function readSlot(n){let t;try{t=localStorage.getItem(slotKey(n))}catch(e){return null}if(t===null)return null;
- try{const d=JSON.parse(t);if(okSave(d))return d}catch(e){}keepBad(n,t);return null}
+ try{const d=JSON.parse(t);if(okSave(d)){if(d.hero===undefined)d.hero='ren';if(d.gate===undefined)d.gate=0;return d}}catch(e){}keepBad(n,t);return null}
 function starCount(s){return LEVELS.reduce((a,l,i)=>a+Math.min(2,+s.stars?.[i]||0),0)}
 try{slot=+localStorage.getItem('ihawSlot')||1}catch(e){}
-if(![1,2,3].includes(slot))slot=1;[1,2,3].forEach(readSlot);
+if(![1,2,3].includes(slot))slot=1;
+const VERSION=12,NOTES=['New players choose Ren or Gwen in Start Story Mode, and unlock Endless and Daily on Level 1.','Re-seating a group no longer builds the colour chain.','Daily Shift: shop bonuses are off and you can always move seated guests.','Unreadable saves are now backed up.'];
+let showNotes=false;const seenNotes=()=>{showNotes=false;try{localStorage.setItem('ihawVer',VERSION)}catch(e){}};
+try{const v=+localStorage.getItem('ihawVer')||0,had=[1,2,3].some(n=>localStorage.getItem(slotKey(n))!==null);showNotes=v<VERSION&&(had||v>0);if(!showNotes)seenNotes()}catch(e){}
+const modesOpen=()=>S.gate!==1||S.stars[0]>=1;[1,2,3].forEach(readSlot);
 Object.assign(S,readSlot(slot)||{});
 const save=()=>{if(locked.has(slot))return;try{localStorage.setItem(slotKey(slot),JSON.stringify(S));localStorage.setItem('ihawSlot',slot)}catch(e){}};
 const heroName=()=>S.hero==='gwen'?'Gwen':'Ren';
@@ -997,7 +1006,7 @@ function roomLight(){const key=W+'x'+H+'@'+DPR;
   (LAND?[[220,150],[500,150],[390,290]]:[[90,200],[270,330],[180,460]]).forEach(([x,y])=>{const R=q.createRadialGradient(x,y,4,x,y,130);R.addColorStop(0,'rgba(255,225,150,.22)');R.addColorStop(1,'rgba(255,225,150,0)');q.fillStyle=R;q.fillRect(x-130,y-130,260,260)})}
  g.drawImage(lit,0,0,W,H)}
 function chainHints(){if(!on)return;
- if(drag&&drag.moved)tables.forEach(t=>{if(!fits(t,drag.c))return;const{hits}=arrange(t,drag.c),b=10*hits*Math.min(4,chain+1);
+ if(drag&&drag.moved)tables.forEach(t=>{if(!fits(t,drag.c))return;const{hits}=arrange(t,drag.c),b=10*hits*(drag.c.seated?drag.c.mult||1:Math.min(4,chain+1)); /* [claude_agent_01] matches seat() */
   
   if(hits)text('♥ +₱'+b,t.x,t.y-54,16,'#ff9ec4')});
  if(chain){const x=LAND?400:180,y=LAND?70:576;box(x-72,y,144,22,11,'#ff5d8f',INK,2);text('♥ Colour chain ×'+chain,x,y+16,13)}}
@@ -1046,8 +1055,10 @@ const M=document.getElementById('menu');
 var endless=false,lost=0;
 const ENDLESS=()=>({...LEVELS[5],name:'Endless Shift',groups:[2,2],gap:10,goal:1e9,expert:1e9,kinds:5,menu:MENU.slice(0,4)});
 let homeAt=0;
-function home(){homeAt=performance.now();on=false;paused=false;story=null;endless=false;daily=false;P.hidden=true;M.hidden=false;M.querySelector('span').textContent='Player: '+(S.name||'Player');document.querySelector('#board button').textContent=heroName()+"'s Story";
- if(damaged.size&&!warned){warned=true;M.hidden=true;screen('Save problem',`<p>Save slot ${[...damaged].join(', ')} couldn’t be read. ${locked.size?'No backup could be made, so nothing will be saved to it this time. Free up storage and reopen the game.':'A copy of the original was kept as a backup on this device. The slot now starts fresh.'}</p>`);btn('OK',home,true)}}
+function home(){homeAt=performance.now();on=false;paused=false;story=null;endless=false;daily=false;P.hidden=true;M.hidden=false;M.querySelector('span').textContent='Player: '+(S.name||'Player');const menu=document.querySelectorAll('#board button');menu[0].textContent=S.hero?heroName()+"'s Story":'Start Story Mode';
+ ['Endless Shift','Daily Shift'].forEach((t,i)=>menu[i+1].textContent=(modesOpen()?'':'🔒 ')+t);
+ if(damaged.size&&!warned){warned=true;M.hidden=true;screen('Save problem',`<p>Save slot ${[...damaged].join(', ')} couldn’t be read. ${locked.size?'No backup could be made, so nothing will be saved to it this time. Free up storage and reopen the game.':'A copy of the original was kept as a backup on this device. The slot now starts fresh.'}</p>`);btn('OK',home,true)}
+ else if(showNotes){screen('What’s new',NOTES.map(n=>`<p style="margin:4px 0;font-size:13px;line-height:1.3">${n}</p>`).join(''));btn('OK',()=>{seenNotes();home()},true)}}
 function go(f){M.hidden=true;f()}
 function scores(){const top=(S.top||[]).map((t,i)=>`<div>${i+1}. ${t.n.replace(/</g,'&lt;')}: ₱${t.p}</div>`).join('')||'<p>No endless shifts yet.</p>';
  screen('High scores',`<h3>Endless Shift</h3>${top}<h3>Career</h3>${LEVELS.map((l,i)=>`<div>${i+1}. ${l.name}: ₱${S.best[i]||0}</div>`).join('')}`);btn('Main menu',home,true)}
@@ -1066,14 +1077,16 @@ function useSlot(n,fresh){save();const d=readSlot(n)||JSON.parse(FRESH);['sfx','
 function player(){screen('Select a profile','<div class="slots"></div><div class="slotfoot"></div>');
  const row=P.querySelector('.slots'),foot=P.querySelector('.slotfoot');
  [1,2,3].forEach(n=>{const d=n===slot?S:readSlot(n),card=document.createElement('div');row.append(card);
-  btn(d?`${n===slot?'▶ ':''}${esc(d.name||'Player')}<br><small>${d.hero==='gwen'?'Gwen':'Ren'} · level ${d.unlocked||1}<br>${HEAT[diffOf(d)].n}</small>`:'New<br>player',()=>d?(n===slot?home():useSlot(n)):newPlayer(n),!d,false,card);
+  btn(d?`${n===slot?'▶ ':''}${esc(d.name||'Player')}<br><small>${d.hero==='gwen'?'Gwen':d.hero?'Ren':'New'} · level ${d.unlocked||1}<br>${HEAT[diffOf(d)].n}</small>`:'New<br>player',()=>d?(n===slot?home():useSlot(n)):newPlayer(n),!d,false,card);
   if(d&&n!==slot){let sure=false;const x=btn('Delete',()=>{if(!sure){sure=true;x.textContent='Sure?';return}try{localStorage.removeItem(slotKey(n))}catch(e){}player()},true,false,card);x.className='del'}});
  btn('Rename',rename,true,false,foot);btn('Cancel',home,true,false,foot)}
 function rename(){screen('Your name','<input maxlength="12">');const i=P.querySelector('input');i.value=S.name||'';btn('Save name',()=>{S.name=i.value.trim();save();home()});btn('Cancel',player,true)}
 function newPlayer(n){screen('New player','<input maxlength="12" placeholder="Your name"><p>Who runs the grill?</p>');const i=P.querySelector('input');
  ['ren','gwen'].forEach(h=>btn('Play as '+(h==='gwen'?'Gwen':'Ren'),()=>useSlot(n,{name:i.value.trim(),hero:h})));btn('Cancel',player,true)}
+function chooseHero(){screen('Choose your character','');['ren','gwen'].forEach(h=>btn('Play as '+(h==='gwen'?'Gwen':'Ren'),()=>{S.hero=h;save();map()}));btn('Main menu',home,true)}
+function ifOpen(f){if(modesOpen())return go(f);screen('Locked','<p>Start Story First to Unlock Endless and Daily Shift</p>');btn('OK',home,true)}
 function quit(){window.App?App.quit():window.close()}
-[["Ren's Story",()=>go(map)],['Endless Shift',()=>go(()=>{daily=false;endless=true;start()})],['Daily Shift',()=>go(playDaily)],['High Scores',()=>go(scores)],['Help',()=>go(help)],['Options',()=>go(options)],['Quit',quit]].filter(([t])=>t!=='Quit'||window.App).forEach(([t,f])=>btn(t,f,false,false,document.getElementById('board')).style.background='');
+[["Ren's Story",()=>go(S.hero?map:chooseHero)],['Endless Shift',()=>ifOpen(()=>{daily=false;endless=true;start()})],['Daily Shift',()=>ifOpen(playDaily)],['High Scores',()=>go(scores)],['Help',()=>go(help)],['Options',()=>go(options)],['Quit',quit]].filter(([t])=>t!=='Quit'||window.App).forEach(([t,f])=>btn(t,f,false,false,document.getElementById('board')).style.background='');
 M.querySelector('#who button').onclick=()=>go(player);
 // [claude_agent_01] Gwen: Ren's hair colour and red/white/navy palette, in a high ponytail. Admirers on the menu are shared by both heroes.
 function gwenTail(){const w=Math.sin(T*3)*2;shape('#2f2f4f',()=>{g.moveTo(8,-16);g.bezierCurveTo(31,-27,33+w,0,23+w,21);g.bezierCurveTo(23,5,21,-4,11,-8);g.closePath()},INK,1.4)}
@@ -1152,7 +1165,7 @@ function drawHome(){const t=(performance.now()-homeAt)/1000,rx=LAND?510:272,feet
  if(S.unlocked>=7)admirers(rx,feet,t);
  /* 1C. bigger Ren, sliding in */
  const slide=Math.pow(1-Math.min(1,t/.45),3)*220;
- hero(rx+slide,feet,LAND?1.8:1.95);
+ if(S.hero)hero(rx+slide,feet,LAND?1.8:1.95);
  logo(t)}
 let idle=0,served=0,cool=0;const COOL=10;
 /* woven banig welcome mat, quiet in the middle so the waiting guests stand out */
