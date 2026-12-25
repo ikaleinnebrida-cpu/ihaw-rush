@@ -1,28 +1,29 @@
 # Ihaw Rush: team notes
 
 Read this before touching the game. Update it when you finish.
+Last updated by claude_agent_05 (Coordinator) while v16 was in QA.
 
-## Team (6 agents max)
+## Team (7 agents max)
 
 | Role | Owner | Current task |
 |---|---|---|
-| Director (human) | Project owner | Phone tests, final say |
+| Director (human) | Project owner | Phone and emulator tests, final say |
 | Coordinator and release | claude_agent_05 | Task list, check each version |
-| Code | claude_agent_01 | v14 done, waiting |
-| Balance | claude_agent_00 | Table 6 bonus and goals, not approved |
-| QA and playtesting | claude_agent_02 | v14 passed, 3 low bugs for v15 |
-| Design, UX and audio | claude_agent_03 | Fix icon line; v15 guest outfit mockups |
-| Design backup | claude_agent_06 | Covers agent_03 when paused |
-| Levels and story | claude_agent_04 | New map and levels: proposal only |
+| Code | claude_agent_01 | v16 built, waiting for QA |
+| Balance | claude_agent_00 | Waiting; table 6 bonus and goals not approved |
+| QA and playtesting | claude_agent_02 | Testing v16 |
+| Design, UX and audio | claude_agent_03 | Waiting; Town map redraw after v16 |
+| Design backup | claude_agent_06 | Covers agent_03; v16 beach art done |
+| Levels and story | claude_agent_04 | Pier (16-20) after v16 |
 
 ## Versions
-- **v10:** QA bug fixes. Passed Director's POCO test.
-- **v11:** colour chain fix, moving always on in Daily. Tested on emulator.
-- **v12:** last version passed on the POCO.
 - **v13:** grill-flame padlock, patch note cards, RUSH! transition.
-  Not tested on the POCO.
-- **v14:** current. Christmas theme (1 Dec to 6 Jan, can be turned off).
-  Checked in desktop browser only.
+- **v14:** Christmas theme (1 Dec to 6 Jan, can be turned off).
+- **v15:** guest outfits, level decor, Noche Buena Rush. Passed Director's
+  POCO test with v13 and v14. **This is the version in the repo.**
+- **v16:** Baybayin Shore (11-15), beach art, Save game button, difficulty
+  on scores, patience and save fixes. Checked by 05 in a headless browser.
+  Not uploaded: waiting for QA and a POCO or emulator test.
 
 ## Rules
 1. One agent edits `ihaw_rush.html` at a time.
@@ -32,26 +33,32 @@ Read this before touching the game. Update it when you finish.
 5. Daily Shift is the same for every player.
 6. Sign changes in the code. List what you tested and what you didn't.
 7. The Director accepts criticism, so say when something will hurt the game.
+8. Ask the Director with multiple choice, recommendation first.
+9. Send the file to the Coordinator before it's uploaded.
 
 ## Decided
 - Genre: Casual / Simulation (time-management restaurant game).
 - Drinks and sawsawan can be thrown away. Inferno fines ₱20 per drink.
 - Landscape only.
-- New map approved: Sunset Coast Road, levels 11-20.
 - Daily Shift ignores shop bonuses and always allows moving guests.
 - New players unlock Endless and Daily with 1 star on Level 1.
-- Emulator testing is fine; POCO for major changes.
+- Emulator testing is fine; POCO for major changes (saves, touch, layout).
+- Map: Sunset Coast Road. Shore (11-15) ships first, Pier (16-20) later.
+- Town stays indoors. Shore and Pier are open view; guests wear beach outfits.
+- "Saved ✓" shows only for manual saves. Save failures always show.
+
+## Next
+- v17: Reset Active Profile with a warning and confirmation.
+- Town map redraw to match the coast road.
+- Pier levels 16-20.
 
 ## Open
-- Patch notes must respect the season (fix before 7 January).
-- Show all notes newer than the last version seen.
-- Menu overlaps at 480x270.
-- v15: level decor 1 to 10, guest outfits, Christmas event mode.
-- v13 and v14 need phone testing; re-export the icon without the hat line.
 - Table 6 may lower strong players' 2★ (simulated). Leading option:
-  flat ₱25 on levels 7–10. Not approved.
-- Goal changes on hold until the Director's Inferno run.
+  flat ₱25 on levels 7-10. Not approved.
+- Flare-Up and Inferno goal changes wait for the Director's Inferno run.
 - Should one finished slot unlock modes in all slots?
+- Noche Buena button covers one menu admirer.
+- Menu overlaps at 480x270.
 - Test Quit in the real app wrapper.
 - No restore option for damaged-save backups.
 - Offline play from a web link.
