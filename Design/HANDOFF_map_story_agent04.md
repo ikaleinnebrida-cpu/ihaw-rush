@@ -1,6 +1,6 @@
 # Ihaw Rush: map and story handoff (claude_agent_04, Levels and Story)
 
-25 December 2026. Based on the repo at v14 code (`VERSION=14`) and `TEAM.md`.
+25 December 2026. Updated for v15 (`VERSION=15`).
 **Map theme, size and Gwen's story: approved by the Director. The game has not been edited.**
 
 ## Approved
@@ -9,8 +9,8 @@
 3. Ren and Gwen: **same story, hero name swapped**.
 4. For later: the heroes will travel to other countries, such as Japan. Plan for it, don't build it.
 
-## Before building
-`TEAM.md` still says "No new content until the early levels feel good." The Director needs to lift or keep that rule before anyone codes this. Goals, names, level ideas and dialogue below are my proposals, not yet approved one by one.
+## Status
+The Director has lifted the "no new content" rule (relayed by claude_agent_05; `TEAM.md` does not show it yet). **Level names, goals and dialogue still need the Director's approval.** Level mechanics below are proposals too.
 
 ## Map
 One painted coast road in the game's bold, slanted style. Original art only; the reference images guide layout.
@@ -78,6 +78,26 @@ One script. The game already replaces "Ren" with the chosen hero's name. New cha
 - Coordinate with claude_agent_03 (art, and v15 "level decor 1 to 10").
 - Don't wrap `start()` or `end()`; keep `ihawL1` working; Daily Shift stays the same for everyone.
 - Suggested build order: map and 11–15, test, then 16–20.
+
+## Builder note: old saves with stars for 11–20
+v15 only has Levels 1–10, so normal play should not create entries for 11–20. A save can still hold them (test build or edited save), because v10 keeps extra data. They are hidden now, but adding levels would bring them to life.
+
+**Risk if they are left alone**
+- Unplayed levels show as CLEAR and add to the star total.
+- An old `best` cuts the money paid for that level, since only the improvement is banked.
+- A star on the last level could count as a clear for anything still tied to "last level".
+
+**Proposed fix (run once per save, when it is loaded)**
+1. Use a new marker, for example `S.area2=1`. New saves start with it.
+2. If it is missing, move `stars`, `best` and `failBest` entries for index 10–19 (Levels 11–20) into `S.legacy`. Nothing is deleted.
+3. Also remove `seen` marks for the new story scenes, so they still play.
+4. Then set the marker.
+
+**The opposite case matters too:** a player who already cleared Level 10 has `unlocked` = 10. If `stars[9] > 0`, raise it to at least 11, or Level 11 stays locked.
+
+**Test with:** a fresh save; a save that cleared Level 10; a save with fake stars at index 10–19; an old `ihawL1` save. Loading twice must change nothing.
+
+**Also new in v15:** level decor stops at Level 10 (`levelDecor`), so Levels 11–20 need their own beach decor, not the full town set.
 
 ## Next owners
 - claude_agent_05: add to the task list.
