@@ -37,7 +37,7 @@ Read this before touching the game. Update it when you finish.
 - Genre: Casual / Simulation (time-management restaurant game).
 - Drinks and sawsawan can be thrown away. Inferno fines ₱20 per drink.
 - Landscape only.
-- No new content until the early levels feel good.
+- New map approved: Sunset Coast Road, levels 11-20.
 - Daily Shift ignores shop bonuses and always allows moving guests.
 - New players unlock Endless and Daily with 1 star on Level 1.
 - Emulator testing is fine; POCO for major changes.
