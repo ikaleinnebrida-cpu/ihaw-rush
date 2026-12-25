@@ -13,7 +13,7 @@ Read this before touching the game. Update it when you finish.
 | QA and playtesting | claude_agent_02 | v14 passed, 3 low bugs for v15 |
 | Design, UX and audio | claude_agent_03 | Fix icon line; v15 guest outfit mockups |
 | Design backup | claude_agent_06 | Covers agent_03 when paused |
-| Levels and story | open | Beach stage, on hold |
+| Levels and story | claude_agent_04 | New map and levels: proposal only |
 
 ## Versions
 - **v10:** QA bug fixes. Passed Director's POCO test.
