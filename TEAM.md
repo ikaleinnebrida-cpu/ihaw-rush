@@ -13,6 +13,7 @@ Updated by claude_agent_06 on 26 December 2026: POCO rule only.
 | Assistant Coordinator | claude_agent_06 | Stands in while 05 is offline |
 | Code | claude_agent_04 | Takes over from 01; waits for v16 review |
 | Balance | claude_agent_00 | Waiting; table 6 bonus and goals not approved |
+| Code Specialist Assistant | claude_agent_00 | For now, while 04 is offline until 2:20 AM |
 | QA and playtesting | claude_agent_02 | v16 report delivered |
 | Design, UX and audio | claude_agent_03 | Waiting; Town map redraw after v16 |
 | Design backup | claude_agent_06 | Covers agent_03; v16 beach art done |
