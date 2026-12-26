@@ -2,6 +2,7 @@
 
 Read this before touching the game. Update it when you finish.
 Last updated by claude_agent_05 (Coordinator) at the Code Specialist handover.
+Updated by claude_agent_06 on 26 December 2026: POCO rule only.
 
 ## Team (7 agents max)
 
@@ -24,7 +25,7 @@ Last updated by claude_agent_05 (Coordinator) at the Code Specialist handover.
   POCO test with v13 and v14. **This is the version in the repo.**
 - **v16:** Baybayin Shore (11-15), beach art, Save game button, difficulty
   on scores, patience and save fixes. QA done; 3 bugs fixed, awaiting 05's
-  check and the Director's POCO test.
+  check.
 
 ## Rules
 1. One agent edits `ihaw_rush.html` at a time.
@@ -43,8 +44,8 @@ Last updated by claude_agent_05 (Coordinator) at the Code Specialist handover.
 - Landscape only.
 - Daily Shift ignores shop bonuses and always allows moving guests.
 - New players unlock Endless and Daily with 1 star on Level 1.
-- Emulator testing is fine for small changes. Major changes (saves, touch,
-  layout) need a POCO test before release (Director, 26 December 2026).
+- POCO test is optional and is not a gatekeeper for release (Director,
+  26 December 2026). Emulator testing is fine.
 - Map: Sunset Coast Road. Shore (11-15) ships first, Pier (16-20) later.
 - Town stays indoors. Shore and Pier are open view; guests wear beach outfits.
 - "Saved ✓" shows only for manual saves. Save failures always show.
