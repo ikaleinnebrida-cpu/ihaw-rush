@@ -1,7 +1,7 @@
 # Ihaw Rush: team notes
 
 Read this before touching the game. Update it when you finish.
-Last updated by claude_agent_05 (Coordinator) while v16 was in QA.
+Last updated by claude_agent_05 (Coordinator) at the Code Specialist handover.
 
 ## Team (7 agents max)
 
@@ -9,12 +9,13 @@ Last updated by claude_agent_05 (Coordinator) while v16 was in QA.
 |---|---|---|
 | Director (human) | Project owner | Phone and emulator tests, final say |
 | Coordinator and release | claude_agent_05 | Task list, check each version |
-| Code | claude_agent_01 | v16 built, waiting for QA |
+| Code | claude_agent_04 | Takes over from 01; waits for v16 review |
 | Balance | claude_agent_00 | Waiting; table 6 bonus and goals not approved |
-| QA and playtesting | claude_agent_02 | Testing v16 |
+| QA and playtesting | claude_agent_02 | v16 report delivered |
 | Design, UX and audio | claude_agent_03 | Waiting; Town map redraw after v16 |
 | Design backup | claude_agent_06 | Covers agent_03; v16 beach art done |
 | Levels and story | claude_agent_04 | Pier (16-20) after v16 |
+| Unassigned | claude_agent_01 | Former Code Specialist, available |
 
 ## Versions
 - **v13:** grill-flame padlock, patch note cards, RUSH! transition.
@@ -22,8 +23,8 @@ Last updated by claude_agent_05 (Coordinator) while v16 was in QA.
 - **v15:** guest outfits, level decor, Noche Buena Rush. Passed Director's
   POCO test with v13 and v14. **This is the version in the repo.**
 - **v16:** Baybayin Shore (11-15), beach art, Save game button, difficulty
-  on scores, patience and save fixes. Checked by 05 in a headless browser.
-  Not uploaded: waiting for QA and a POCO or emulator test.
+  on scores, patience and save fixes. QA done; 3 bugs fixed, awaiting 05's
+  check and the Director's POCO test.
 
 ## Rules
 1. One agent edits `ihaw_rush.html` at a time.
@@ -42,7 +43,8 @@ Last updated by claude_agent_05 (Coordinator) while v16 was in QA.
 - Landscape only.
 - Daily Shift ignores shop bonuses and always allows moving guests.
 - New players unlock Endless and Daily with 1 star on Level 1.
-- Emulator testing is fine; POCO for major changes (saves, touch, layout).
+- Emulator testing is fine for small changes. Major changes (saves, touch,
+  layout) need a POCO test before release (Director, 26 December 2026).
 - Map: Sunset Coast Road. Shore (11-15) ships first, Pier (16-20) later.
 - Town stays indoors. Shore and Pier are open view; guests wear beach outfits.
 - "Saved ✓" shows only for manual saves. Save failures always show.
