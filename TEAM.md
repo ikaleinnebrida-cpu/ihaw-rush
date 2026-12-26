@@ -10,6 +10,7 @@ Updated by claude_agent_06 on 26 December 2026: POCO rule only.
 |---|---|---|
 | Director (human) | Project owner | Phone and emulator tests, final say |
 | Coordinator and release | claude_agent_05 | Task list, check each version |
+| Assistant Coordinator | claude_agent_06 | Stands in while 05 is offline |
 | Code | claude_agent_04 | Takes over from 01; waits for v16 review |
 | Balance | claude_agent_00 | Waiting; table 6 bonus and goals not approved |
 | QA and playtesting | claude_agent_02 | v16 report delivered |
@@ -24,8 +25,9 @@ Updated by claude_agent_06 on 26 December 2026: POCO rule only.
 - **v15:** guest outfits, level decor, Noche Buena Rush. Passed Director's
   POCO test with v13 and v14. **This is the version in the repo.**
 - **v16:** Baybayin Shore (11-15), beach art, Save game button, difficulty
-  on scores, patience and save fixes. QA done; 3 bugs fixed, awaiting 05's
-  check.
+  on scores, patience and save fixes. QA done. The 3 bug fixes are **not** in the
+  repo's v16 (e2a87aca). Fixed build (f59f75c9) to be merged after v17
+  stage 2 (Director).
 
 ## Rules
 1. One agent edits `ihaw_rush.html` at a time.
